@@ -1,3 +1,16 @@
-const cacheName='pilat192-ui2'
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.png'])).then(()=>self.skipWaiting()))
-self.onfetch=e=>{if(!e.request.url.startsWith(self.registration.scope)||e.request.url.endsWith('.bin')||e.request.method!=='GET')return;e.respondWith(caches.open(cacheName).then(async c=>{let r=await c.match(e.request);if(r)return r;r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}))}
+const shell='pilat192-ui3';
+self.oninstall=e=>e.waitUntil((async()=>{
+const c=await caches.open(shell);
+await c.addAll(['./','./index.html','./manifest.webmanifest','./icon.png'].map(path=>new Request(path,{cache:'reload'})));
+await self.skipWaiting()
+})());
+self.onactivate=e=>e.waitUntil(self.clients.claim());
+self.onfetch=e=>{
+const req=e.request;
+if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
+if(req.mode==='navigate'){
+ e.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{if(r.ok)return r;throw Error()}).catch(async()=> (await caches.open(shell)).match('./index.html')));
+}else if(['icon.png','manifest.webmanifest'].includes(req.url.slice(self.registration.scope.length))){
+ e.respondWith(caches.open(shell).then(async c=>(await c.match(req))||fetch(req)))
+}
+}

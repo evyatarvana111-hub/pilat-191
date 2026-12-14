@@ -1,19 +1,25 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת 192</title>
 <style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:12vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}</style>
-<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 192</p><form>
+<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 192.1</p><form>
 <section hidden><p>הפעלה חד־פעמית במכשיר חדש</p>
 <input id="token" type="password" dir="ltr" aria-label="מפתח הפעלה אישי" placeholder="הדבק את מפתח הפתיחה הקודם" autocomplete="off">
 <label>או בחר את קובץ המפתח<input type="file" id="pick" accept=".txt,text/plain"></label></section>
 <label>קוד פתיחה אישי<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" type="password" required placeholder="4 ספרות" aria-label="קוד פתיחה אישי" dir="ltr"></label><button>פתיחת התרגול</button></form><p role="status"></p><progress hidden max="6"></progress></main>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 const f=document.querySelector('form'),msg=document.querySelector('[role=status]'),bar=document.querySelector('progress');
 const pin=f.querySelector('#pin'),entry=f.querySelector('#token'),section=f.querySelector('section'),pick=f.querySelector('#pick'),enc=new TextEncoder(),sub=crypto.subtle;
 const read=name=>{try{return localStorage.getItem(name)}catch{return null}};
 const bytes=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0)),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
 const vault='pilat192-locked',old='pilat191-key';
-section.hidden=!!(read(vault)||read(old));
+let activation=null;
+if(/^#start=[A-Za-z0-9_-]{102}$/.test(location.hash)){
+const raw=bytes(location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/'));
+activation=JSON.stringify([raw.slice(0,16),raw.slice(16,28),raw.slice(28)].map(b64));
+history.replaceState(null,'',location.pathname+location.search);
+}
+section.hidden=!!(activation||read(vault)||read(old));
 pick.onchange=async()=>{if(pick.files[0]){entry.value=(await pick.files[0].text()).trim();pin.focus()}};
 async function derive(code,salt){
 const base=await sub.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -21,7 +27,7 @@ return sub.deriveKey({name:'PBKDF2',iterations:600000,salt,hash:'SHA-256'},base,
 async function launch(code){
 f.hidden=true;bar.hidden=false;bar.value=0;
 try{
-let token=read(old)||entry.value.trim(),packed=read(vault);
+let token=read(old)||entry.value.trim(),packed=activation||read(vault);
 if(packed){
 const [salt,iv,cipher]=JSON.parse(packed).map(bytes);
 token=b64(await sub.decrypt({name:'AES-GCM',iv},await derive(code,salt),cipher))
@@ -34,9 +40,19 @@ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token),x=>x.c
 const parts=[]
 for(let i=0;i<6;i++){
 msg.textContent='טוען את חומרי התרגול…'
-const file='./part'+i+'.bin',cache=await caches.open('pilat192-v1'),cached=await cache.match(file),res=cached||await fetch(file);if(!res.ok)throw Error('download');if(!cached)await cache.put(file,res.clone())
+const file='./part'+i+'.bin';
+let cache,cached;
+try{cache=await caches.open('pilat192-v1');cached=await cache.match(file)}catch{}
+for(let attempt=0;attempt<2;attempt++){
+try{
+const res=attempt?await fetch(file,{cache:'reload'}):cached||await fetch(file);
+if(!res.ok)throw Error('download')
 const data=new Uint8Array(await res.arrayBuffer())
-parts.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)));bar.value++
+parts.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)));bar.value++;
+if(cache&&(!cached||attempt))try{await cache.put(file,new Response(data))}catch{}
+break
+}catch(e){if(attempt)throw e}
+}
 }
 const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 try{localStorage.setItem(vault,packed);localStorage.removeItem(old)}catch{}
