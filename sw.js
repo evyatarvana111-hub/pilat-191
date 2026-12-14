@@ -1,4 +1,4 @@
-const shell='pilat192-ui3';
+const shell='pilat192-ui4';
 self.oninstall=e=>e.waitUntil((async()=>{
 const c=await caches.open(shell);
 await c.addAll(['./','./index.html','./manifest.webmanifest','./icon.png'].map(path=>new Request(path,{cache:'reload'})));

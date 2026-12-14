@@ -1,11 +1,12 @@
-<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת 192</title>
-<style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:12vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}</style>
-<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 192.1</p><form>
+<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת 193</title>
+<style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:6vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}progress{width:100%;height:9px}body{margin:0;color:#152035}main{background:white;border-radius:24px;border:1px solid #ebe6df;box-shadow:0 10px 38px #36251109;margin-inline:auto;width:calc(100% - 32px);box-sizing:border-box;max-width:410px}h1{font-size:26px;margin:14px 0 0}p{font-size:16px;color:#606e80;margin:8px 0 20px}#pin{text-align:center;font-size:22px;letter-spacing:5px}#pin::placeholder{letter-spacing:0;font-size:17px}img{border-radius:22px}button{cursor:pointer;background:#ac500c}label{font-size:16px}section{border-bottom:1px solid #eee;margin-bottom:14px}p:empty{display:none}</style>
+<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 193</p><form>
 <section hidden><p>הפעלה חד־פעמית במכשיר חדש</p>
 <input id="token" type="password" dir="ltr" aria-label="מפתח הפעלה אישי" placeholder="הדבק את מפתח הפתיחה הקודם" autocomplete="off">
 <label>או בחר את קובץ המפתח<input type="file" id="pick" accept=".txt,text/plain"></label></section>
 <label>קוד פתיחה אישי<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" type="password" required placeholder="4 ספרות" aria-label="קוד פתיחה אישי" dir="ltr"></label><button>פתיחת התרגול</button></form><p role="status"></p><progress hidden max="6"></progress></main>
 <script>
+(()=>{
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
 const f=document.querySelector('form'),msg=document.querySelector('[role=status]'),bar=document.querySelector('progress');
 const pin=f.querySelector('#pin'),entry=f.querySelector('#token'),section=f.querySelector('section'),pick=f.querySelector('#pick'),enc=new TextEncoder(),sub=crypto.subtle;
@@ -37,26 +38,80 @@ const salt=random(16),iv=random(12);
 packed=JSON.stringify([salt,iv,await sub.encrypt({name:'AES-GCM',iv},await derive(code,salt),bytes(token))].map(b64))
 }
 const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])
-const parts=[]
-for(let i=0;i<6;i++){
-msg.textContent='טוען את חומרי התרגול…'
-const file='./part'+i+'.bin';
-let cache,cached;
-try{cache=await caches.open('pilat192-v1');cached=await cache.match(file)}catch{}
-for(let attempt=0;attempt<2;attempt++){
-try{
-const res=attempt?await fetch(file,{cache:'reload'}):cached||await fetch(file);
-if(!res.ok)throw Error('download')
-const data=new Uint8Array(await res.arrayBuffer())
-parts.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)));bar.value++;
-if(cache&&(!cached||attempt))try{await cache.put(file,new Response(data))}catch{}
-break
-}catch(e){if(attempt)throw e}
+let loading=new Map();
+function asset(name){
+ if(loading.has(name))return loading.get(name);
+ const task=(async()=>{
+ const file='./'+name+'.bin';
+ let cache;try{cache=await caches.open('pilat193-media')}catch{}
+ for(let i=0;i<2;i++){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),name==='main193'?9000:60000);
+ try{
+ const hit=!i&&cache&&await cache.match(file).catch(()=>null);
+ const r=hit||await fetch(file,{signal:ctrl.signal,cache:i?'reload':'default'});
+ if(!r.ok)throw Error('load')
+ const d=new Uint8Array(await r.arrayBuffer());
+ const result=await sub.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
+ if(!hit&&cache)cache.put(file,new Response(d)).catch(()=>{});
+ return result
+ }catch(e){if(i)throw e}finally{clearTimeout(timer)}
+ }
+ })().finally(()=>loading.delete(name));
+ loading.set(name,task);return task
 }
-}
-const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+bar.value=2;msg.textContent='טוען את מרכז התרגול…';
+const compressed=await asset('main193');
+bar.value=4;
+const html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 try{localStorage.setItem(vault,packed);localStorage.removeItem(old)}catch{}
-document.open();document.write(html);document.close()
+bar.value=6;
+document.open();
+window.initPilat=map=>{
+ const pictures=new Map(),media=new Map(),pending=new WeakSet();
+ let guide;
+ const selector='img[src*="#pic"],audio[data-clip],video[data-clip],a[href="#guidePDF"]';
+ async function show(el){
+ if(!el.isConnected||pending.has(el))return;
+ const src=el.getAttribute('src')||'';
+ const match=src.match(/#pic(\d+)$/);
+ if(!match&&src)return;
+ if(el.tagName==='A'&&el.getAttribute('href')!=='#guidePDF')return;
+ if(el.tagName==='AUDIO'&&el.closest('details:not([open])'))return;
+ pending.add(el);
+ let note;
+ try{
+ if(match){
+ const id=+match[1], [group,start,n,type]=map[id];
+ if(!pictures.has(id)){
+ const data=await asset('pic'+group);
+ if(!pictures.has(id))pictures.set(id,URL.createObjectURL(new Blob([new Uint8Array(data,start,n)],{type})))
+ }
+ if(el.getAttribute('src')===src)el.src=pictures.get(id)
+ }else if(el.tagName==='A'){
+ guide ||= asset('guide').then(d=>URL.createObjectURL(new Blob([d],{type:'application/pdf'}))).catch(e=>{guide=null;throw e});
+ el.href=await guide;
+ }else if(el.dataset.clip){
+ note=document.createElement('small');note.textContent='טוען הקלטה…';el.after(note);
+ const chunks=[];
+ for(const name of el.dataset.clip.split(',')){
+ chunks.push(await asset(name));if(!el.isConnected)return
+ }
+ const url=URL.createObjectURL(new Blob(chunks,{type:el.tagName==='VIDEO'?'video/mp4':'audio/mp4'}));
+ media.set(el,url);el.src=url;el.load()
+ }
+ }catch{
+ if(el.isConnected){const btn=document.createElement('button');btn.textContent='הטעינה נכשלה · נסה שוב';btn.onclick=e=>{e.preventDefault();e.stopPropagation();btn.remove();show(el)};el.after(btn)}
+ }finally{note?.remove();pending.delete(el);if(el.isConnected&&match&&el.getAttribute('src')!==src&&el.matches(selector))show(el)}
+ }
+ const scan=node=>{if(node.nodeType===1){if(node.matches(selector))show(node);node.querySelectorAll(selector).forEach(show)}};
+ document.addEventListener('toggle',e=>{if(e.target.open)scan(e.target)},true);
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#guidePDF"]');if(a){e.preventDefault();show(a);a.textContent='טוען PDF…';guide?.then(()=>a.textContent=a.download?'הורדת PDF להדפסה':'פתיחת הסימולציה').catch(()=>{})}},true);
+ new MutationObserver(mutations=>{
+ for(const [el,url] of media)if(!el.isConnected){URL.revokeObjectURL(url);media.delete(el)}
+ for(const m of mutations)if(m.type==='attributes'){if(m.target.matches(selector))show(m.target)}else m.addedNodes.forEach(scan)
+ }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src','data-clip']})
+};
+document.write(html);document.close()
 }catch(e){msg.textContent=bar.value||msg.textContent.includes('טוען')?'טעינת התרגול נכשלה. בדוק את החיבור ונסה שוב.':section.hidden?'קוד שגוי. נסה שוב.':'בדוק את מפתח ההפעלה ואת הקוד ונסה שוב.';bar.hidden=true;f.hidden=false;pin.focus()}}
 f.onsubmit=e=>{e.preventDefault();if(f.hidden)return;const code=pin.value;pin.value='';msg.textContent='בודק קוד…';launch(code)}
-</script></html>
+})();</script></html>
