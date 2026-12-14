@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת 192</title>
+<style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:12vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}</style>
+<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 192</p><form><input type="password" required placeholder="קוד פתיחה אישי" aria-label="קוד פתיחה אישי" dir="ltr"><button>פתיחת התרגול</button></form><p role="status"></p><progress hidden max="6"></progress></main>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+const f=document.querySelector('form'),msg=document.querySelector('[role=status]'),bar=document.querySelector('progress');
+async function launch(token){
+f.hidden=true;bar.hidden=false;bar.value=0;
+try{
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+const parts=[]
+for(let i=0;i<6;i++){
+msg.textContent='טוען את חומרי התרגול…'
+const file='./part'+i+'.bin',cache=await caches.open('pilat192-v1'),cached=await cache.match(file),res=cached||await fetch(file);if(!res.ok)throw Error('download');if(!cached)await cache.put(file,res.clone())
+const data=new Uint8Array(await res.arrayBuffer())
+parts.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)));bar.value++
+}
+const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+try{localStorage.setItem('pilat191-key',token)}catch{}
+document.open();document.write(html);document.close()
+}catch(e){msg.textContent='הפתיחה נכשלה. בדוק את הקוד ואת החיבור ונסה שוב.';bar.hidden=true;f.hidden=false}}
+f.onsubmit=e=>{e.preventDefault();launch(f.querySelector('input').value.trim())}
+try{const saved=localStorage.getItem('pilat191-key');if(saved)launch(saved)}catch{}
+</script></html>
