@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת 193</title>
 <style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:6vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}progress{width:100%;height:9px}body{margin:0;color:#152035}main{background:white;border-radius:24px;border:1px solid #ebe6df;box-shadow:0 10px 38px #36251109;margin-inline:auto;width:calc(100% - 32px);box-sizing:border-box;max-width:410px}h1{font-size:26px;margin:14px 0 0}p{font-size:16px;color:#606e80;margin:8px 0 20px}#pin{text-align:center;font-size:22px;letter-spacing:5px}#pin::placeholder{letter-spacing:0;font-size:17px}img{border-radius:22px}button{cursor:pointer;background:#ac500c}label{font-size:16px}section{border-bottom:1px solid #eee;margin-bottom:14px}p:empty{display:none}</style>
-<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 193.6</p><form>
+<main><img width="86" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · גרסה 193.8</p><form>
 <section hidden><p>הפעלה חד־פעמית במכשיר חדש</p>
 <input id="token" type="password" dir="ltr" aria-label="מפתח הפעלה אישי" placeholder="הדבק את מפתח הפתיחה הקודם" autocomplete="off">
 <label>או בחר את קובץ המפתח<input type="file" id="pick" accept=".txt,text/plain"></label></section>
@@ -45,7 +45,7 @@ function asset(name){
  const file='./'+name+'.bin';
  let cache;try{cache=await caches.open('pilat193-media')}catch{}
  for(let i=0;i<2;i++){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),name==='main193f'?9000:60000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),name==='main193h'?9000:60000);
  try{
  const hit=!i&&cache&&await cache.match(file).catch(()=>null);
  const r=hit||await fetch(file,{signal:ctrl.signal,cache:i?'reload':'default'});
@@ -60,7 +60,7 @@ function asset(name){
  loading.set(name,task);return task
 }
 bar.value=2;msg.textContent='טוען את מרכז התרגול…';
-const compressed=await asset('main193f');
+const compressed=await asset('main193h');
 bar.value=4;
 let html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 try{localStorage.setItem(vault,packed);localStorage.removeItem(old)}catch{}
