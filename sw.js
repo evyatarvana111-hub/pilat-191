@@ -1,16 +1,28 @@
-const shell='pilat192-ui4';
-self.oninstall=e=>e.waitUntil((async()=>{
-const c=await caches.open(shell);
-await c.addAll(['./','./index.html','./manifest.webmanifest','./icon.png'].map(path=>new Request(path,{cache:'reload'})));
-await self.skipWaiting()
-})());
-self.onactivate=e=>e.waitUntil(self.clients.claim());
-self.onfetch=e=>{
-const req=e.request;
-if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
-if(req.mode==='navigate'){
- e.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{if(r.ok)return r;throw Error()}).catch(async()=> (await caches.open(shell)).match('./index.html')));
-}else if(['icon.png','manifest.webmanifest'].includes(req.url.slice(self.registration.scope.length))){
- e.respondWith(caches.open(shell).then(async c=>(await c.match(req))||fetch(req)))
-}
-}
+/* Cache only the encrypted practice shell. Audio and image packets use their own on-demand cache. */
+const root=new URL(self.registration.scope);
+const cacheName='pilat-main-shell-v1-'+root.pathname;
+const index=new URL('index.html',root).href;
+const shell=[index,new URL('icon.png',root).href,new URL('manifest.webmanifest',root).href];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(cacheName);
+ await cache.addAll(shell.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==root.origin)return;
+ url.search='';url.hash='';
+ const canonical=url.href===root.href?index:url.href;
+ if(!shell.includes(canonical))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(cacheName);
+  const found=await cache.match(canonical);
+  if(canonical!==index&&found)return found;
+  try{
+   const r=await fetch(req,{cache:'no-cache'});
+   if(r.ok&&!r.redirected)await cache.put(canonical,r.clone()).catch(()=>{});
+   if(!r.ok&&found)return found;
+   return r
+  }catch(e){if(found)return found;throw e}
+ })())
+});
