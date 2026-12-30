@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת · מרכז התרגול</title>
+<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>פילת · מרכז התרגול</title>
 <style>body{font:18px Arial;background:#faf9f7;color:#182339;margin:0}main{max-width:340px;margin:6vh auto;text-align:center;padding:25px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid #dedad5;margin:6px 0}button{background:#ad510b;color:white;font-weight:bold}progress{width:100%;accent-color:green}progress{width:100%;height:9px}body{margin:0;color:#152035}main{background:white;border-radius:24px;border:1px solid #ebe6df;box-shadow:0 10px 38px #36251109;margin-inline:auto;width:calc(100% - 32px);box-sizing:border-box;max-width:410px}h1{font-size:26px;margin:14px 0 0}p{font-size:16px;color:#606e80;margin:8px 0 20px}#pin{text-align:center;font-size:22px;letter-spacing:5px}#pin::placeholder{letter-spacing:0;font-size:17px}img{border-radius:22px}button{cursor:pointer;background:#ac500c}label{font-size:16px}section{border-bottom:1px solid #eee;margin-bottom:14px}p:empty{display:none}input:focus-visible,button:focus-visible{outline:3px solid #ad510b;outline-offset:3px}#recover{font-size:15px;background:white;color:#ad510b}button:disabled{opacity:.6}#pick{display:block;max-width:100%;font-size:15px;line-height:1.6;padding:10px}#pick::file-selector-button{border:1px solid #dedad5;border-radius:10px;background:#faf9f7;padding:8px;font:inherit;cursor:pointer;margin-inline-end:10px}
 main{margin-block:max(22px,6vh) 24px}#pin{font-variant-numeric:tabular-nums}section{padding-bottom:12px}p[role=status]{line-height:1.55;margin:12px 0 0}progress{accent-color:#087657}p{line-height:1.45}button{transition:opacity .2s}button:active{opacity:.85}
 @media(max-width:460px){main{padding:18px}main>img{width:68px;height:68px}h1{font-size:23px}p{margin-bottom:14px}}
@@ -34,12 +34,23 @@ progress::-webkit-progress-value{background:#087657;border-radius:6px}
 @media(min-width:2450px) and (min-height:1260px){main{zoom:1.375}}
 @media(min-width:3040px) and (min-height:1630px){main{zoom:1.65}}
 @media(min-width:3700px) and (min-height:1900px){main{zoom:2}}
+#shortKey{background:#fff;letter-spacing:.35em;font-size:22px;text-align:center;min-height:52px}
+#shortKey:placeholder-shown{letter-spacing:0}
+#shortHelp{color:#46635a;font-weight:400;font-size:14px;margin-top:5px}
+#quick{border-bottom:1px solid #e2ebe7;margin-bottom:12px;padding-bottom:5px}
+#quick[hidden]{display:none}
+#useFile{font-size:14px;background:white;color:#136550;font-weight:600;border:none;text-decoration:underline;text-underline-offset:3px;margin:0;padding:8px}
 </style>
 <main><img width="86" height="86" alt="" src="icon.png"><h1>מרכז התרגול</h1><p>הכנה לפילת · קורס מורי נהיגה</p><form autocomplete="off">
+<div id="quick" hidden>
+<label>מפתח גישה<input id="shortKey" type="password" inputmode="numeric" autocomplete="off" required disabled maxlength="4" pattern="[0-9]{4}" enterkeyhint="next" dir="ltr" placeholder="4 ספרות" aria-describedby="shortHelp"></label>
+<p id="shortHelp">להפעלה במכשיר חדש. בפעם הבאה תצטרך רק את הסיסמה שלך.</p>
+<button id="useFile" type="button">הפעלה באמצעות קובץ המפתח</button></div>
 <section hidden><p>הפעלה ראשונה במכשיר זה</p>
+<p style="font-size:14px;font-weight:400;color:#46635a">למפתח בן 4 ספרות, פתח את הקישור האישי מתוך קובץ ההפעלה. כאן אפשר להזין את המפתח הארוך או לבחור את הקובץ שלו.</p>
 <input id="token" type="password" dir="ltr" aria-label="מפתח הפעלה אישי" placeholder="מפתח הפתיחה האישי" autocomplete="off">
 <label>או בחר את קובץ המפתח<input type="file" id="pick" accept=".txt,text/plain"></label></section>
-<label>קוד פתיחה אישי<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" type="password" required placeholder="4 ספרות" aria-label="קוד פתיחה אישי" dir="ltr" enterkeyhint="go"></label><button disabled>פתיחת התרגול</button></form><button id="recover" hidden type="button">הזנה מחדש של המפתח</button><p role="status"></p><progress hidden aria-label="טעינת התרגול" max="6"></progress></main>
+<label>הסיסמה שלך · קוד פתיחה אישי<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" type="password" required placeholder="4 ספרות" aria-label="קוד פתיחה אישי" dir="ltr" enterkeyhint="go"></label><button type="submit" disabled>פתיחת התרגול</button></form><button id="recover" hidden type="button">הזנה מחדש של המפתח</button><p role="status"></p><progress hidden aria-label="טעינת התרגול" max="6"></progress></main>
 <noscript>יש לפתוח את התרגול בדפדפן עם JavaScript פעיל.</noscript>
 <script>
 (()=>{
@@ -53,17 +64,43 @@ const read=name=>{try{return localStorage.getItem(name)}catch{return null}};
 const bytes=str=>{const raw=atob(str);const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out},b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
 const vault='pilat192-locked',old='pilat191-key';
-let activation=null;
+let activation=null,setup=null;
+const shortKey=f.querySelector('#shortKey'),quick=f.querySelector('#quick');
+if(/^#setup=[A-Za-z0-9_-]{102}$/.test(location.hash)){
+ const payload=location.hash.slice(7);
+ history.replaceState(null,'',location.pathname+location.search);
+ setup=bytes(payload.replace(/-/g,'+').replace(/_/g,'/'));
+}
 if(/^#start=[A-Za-z0-9_-]{102}$/.test(location.hash)){
 const raw=bytes(location.hash.slice(7).replace(/-/g,'+').replace(/_/g,'/'));
 activation=JSON.stringify([raw.slice(0,16),raw.slice(16,28),raw.slice(28)].map(b64));
 history.replaceState(null,'',location.pathname+location.search);
 }
-section.hidden=!!(activation||read(vault)||read(old));
+const configured=!!(read(vault)||read(old));
+section.hidden=!!(activation||configured||setup);
 const recover=document.querySelector('#recover');
 let replaceKey=false;
-recover.hidden=!section.hidden;
-recover.onclick=()=>{replaceKey=true;recover.hidden=true;section.hidden=false;entry.focus()};
+function displayKeyMode(useQuick){
+ quick.hidden=!useQuick;
+ shortKey.disabled=!useQuick;
+ shortKey.value='';
+ recover.hidden=!section.hidden||useQuick;
+ entry.disabled=section.hidden;
+ pick.disabled=section.hidden;
+}
+displayKeyMode(!!setup&&!configured);
+if(setup&&configured)recover.textContent='הפעלה מחדש עם מפתח הגישה';
+function selectKey(useQuick){
+ replaceKey=true;
+ section.hidden=useQuick;
+ displayKeyMode(useQuick);
+ entry.value='';pin.value='';pick.value='';
+ pin.removeAttribute('aria-invalid');msg.textContent='';
+ (useQuick?shortKey:entry).focus()
+}
+recover.onclick=()=>selectKey(!!setup);
+f.querySelector('#useFile').onclick=()=>selectKey(false);
+shortKey.addEventListener('input',()=>{if(!f.hidden)msg.textContent=''});
 if(!sub||typeof DecompressionStream==='undefined'){
  msg.textContent='כדי לפתוח את הקובץ יש להשתמש בדפדפן עדכני שתומך בהצפנה ובפתיחת קבצים דחוסים.';
  f.hidden=true;recover.hidden=true;return;
@@ -76,6 +113,12 @@ async function launch(code){
 f.hidden=true;recover.hidden=true;bar.hidden=false;bar.value=0;
 try{
 let token=replaceKey?entry.value.trim():(read(old)||entry.value.trim()),packed=replaceKey?null:(activation||read(vault));
+if(!quick.hidden){
+ const salt=setup.subarray(0,16),iv=setup.subarray(16,28);
+ const deviceKey=await derive('pilat-device-v1:'+shortKey.value,salt);
+ token=b64(await sub.decrypt({name:'AES-GCM',iv,additionalData:enc.encode('pilat-191/device/v1')},deviceKey,setup.subarray(28)));
+ packed=null
+}
 if(packed){
 const [salt,iv,cipher]=JSON.parse(packed).map(bytes);
 token=b64(await sub.decrypt({name:'AES-GCM',iv},await derive(code,salt),cipher))
@@ -5804,6 +5847,8 @@ const compressed=await sub.decrypt({name:'AES-GCM',iv:boot.subarray(0,12)},key,b
 bar.value=4;msg.textContent='פותח את התרגול…';
 let html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 try{localStorage.setItem(vault,packed);localStorage.removeItem(old)}catch{}
+entry.value='';pin.value='';shortKey.value='';
+if(setup){setup.fill(0);setup=null}
 bar.value=6;
 document.open();
 window.initPilat=map=>{
@@ -5882,8 +5927,9 @@ window.initPilat=map=>{
  }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src','data-clip']})
 };
 window.pilatSyncKey=await sub.importKey('raw',await sub.digest('SHA-256',enc.encode('pilat-sync-v1:'+token)),'AES-GCM',false,['encrypt','decrypt']);document.write(html);document.close()
-}catch(e){pin.setAttribute('aria-invalid','true');recover.hidden=!section.hidden;msg.textContent=bar.value||msg.textContent.includes('טוען')?'טעינת התרגול נכשלה. בדוק את החיבור ונסה שוב.':section.hidden?'קוד שגוי. נסה שוב.':'בדוק את מפתח ההפעלה ואת הקוד ונסה שוב.';bar.hidden=true;f.hidden=false;pin.focus()}}
-f.querySelector('button').disabled=false;
+}catch(e){pin.setAttribute('aria-invalid','true');recover.hidden=!section.hidden||!quick.hidden;msg.textContent=bar.value||msg.textContent.includes('טוען')?'טעינת התרגול נכשלה. בדוק את החיבור ונסה שוב.':!quick.hidden?'בדוק את מפתח הגישה ואת הסיסמה הקיימת ונסה שוב.':section.hidden?'קוד שגוי. נסה שוב.':'בדוק את מפתח ההפעלה ואת הקוד ונסה שוב.';bar.hidden=true;f.hidden=false;
+if(!quick.hidden){shortKey.value='';shortKey.focus()}else pin.focus()}}
+f.querySelector('button[type=submit]').disabled=false;
 pin.addEventListener('input',()=>{pin.removeAttribute('aria-invalid');if(!f.hidden)msg.textContent=''});
 f.onsubmit=e=>{e.preventDefault();if(f.hidden)return;const code=pin.value;pin.value='';msg.textContent='בודק קוד…';launch(code)}
 })();</script></html>
